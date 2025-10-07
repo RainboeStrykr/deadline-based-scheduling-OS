@@ -1,16 +1,6 @@
-/* rt_sched_demo_fixed.c
-   Interactive demo for:
-   1) Deadline-Monotonic Scheduling (fixed priority by relative deadline)
-   2) Earliest Deadline First (EDF) Scheduling (dynamic)
-   Fixed for C89/C99 compatibility and loop-variable redefinition issues.
-   Compile: gcc -O2 -std=c99 -o rt_sched_demo_fixed rt_sched_demo_fixed.c
-   Run: ./rt_sched_demo_fixed
-*/
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
-
 #define MAX_TASKS 20
 #define MAX_JOBS 10000
 
@@ -123,7 +113,7 @@ int main() {
                 return 1;
             }
             if (tasks[i].exec > tasks[i].period) {
-                printf("Warning: exec > period for Task %d — will always miss deadlines unless exec reduced.\n", i + 1);
+                printf("Warning: exec > period for Task %d â€” will always miss deadlines unless exec reduced.\n", i + 1);
             }
             if (tasks[i].period < min_period) min_period = tasks[i].period;
         }
@@ -288,4 +278,3 @@ int main() {
     free(timeline);
     return 0;
 }
-
