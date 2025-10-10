@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Scheduler App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-section h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .task-input {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .task-input input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .task-input input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.2);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .results-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .algorithm-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #4facfe;
+            border-bottom-color: #4facfe;
+        }
+
+        .tab:hover {
+            color: #4facfe;
+        }
+
+        .gantt-chart {
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .timeline {
+            display: flex;
+            min-width: 600px;
+            height: 60px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .time-slot {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            border-right: 1px solid #fff;
+            position: relative;
+            min-width: 40px;
+        }
+
+        .time-slot:last-child {
+            border-right: none;
+        }
+
+        .task-1 { background: #ff6b6b; }
+        .task-2 { background: #4ecdc4; }
+        .task-3 { background: #45b7d1; }
+        .task-4 { background: #96ceb4; }
+        .task-5 { background: #feca57; }
+        .idle { background: #95a5a6; }
+
+        .time-labels {
+            display: flex;
+            min-width: 600px;
+            margin-top: 5px;
+        }
+
+        .time-label {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            color: #6c757d;
+            min-width: 40px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4facfe;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .task-list {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            margin: 15px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #c3e6cb;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-input {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Task Scheduler GUI</h1>
+            <p>Visualize EDF and Rate Monotonic scheduling algorithms</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Task Configuration</h2>
+                
+                <div id="tasks-container">
+                    <div class="task-input" data-task="1">
+                        <input type="number" placeholder="Execution Time" class="execution" min="1">
+                        <input type="number" placeholder="Period" class="period" min="1">
+                        <input type="number" placeholder="Deadline" class="deadline" min="1">
+                        <input type="number" placeholder="Arrival Time" class="arrival" min="0" value="0">
+                        <button class="btn btn-danger" onclick="removeTask(this)">Remove</button>
+                    </div>
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <button class="btn btn-secondary" onclick="addTask()">Add Task</button>
+                    <button class="btn btn-primary" onclick="scheduleEDF()">Schedule EDF</button>
+                    <button class="btn btn-primary" onclick="scheduleRM()">Schedule Rate Monotonic</button>
+                </div>
+
+                <div class="task-list" id="task-summary">
+                    <h3>Current Tasks:</h3>
+                    <div id="task-items">No tasks added yet</div>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="algorithm-tabs">
+                    <button class="tab active" onclick="showTab('edf')">EDF Results</button>
+                    <button class="tab" onclick="showTab('rm')">Rate Monotonic Results</button>
+                </div>
+
+                <div id="edf-results" class="tab-content">
+                    <div id="edf-output">Run EDF scheduling to see results</div>
+                </div>
+
+                <div id="rm-results" class="tab-content" style="display: none;">
+                    <div id="rm-output">Run Rate Monotonic scheduling to see results</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let taskCounter = 1;
+
+        function addTask() {
+            taskCounter++;
+            const container = document.getElementById('tasks-container');
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-input';
+            taskDiv.setAttribute('data-task', taskCounter);
+            taskDiv.innerHTML = `
+                <input type="number" placeholder="Execution Time" class="execution" min="1">
+                <input type="number" placeholder="Period" class="period" min="1">
+                <input type="number" placeholder="Deadline" class="deadline" min="1">
+                <input type="number" placeholder="Arrival Time" class="arrival" min="0" value="0">
+                <button class="btn btn-danger" onclick="removeTask(this)">Remove</button>
+            `;
+            container.appendChild(taskDiv);
+            updateTaskSummary();
+        }
+
+        function removeTask(button) {
+            const taskInputs = document.querySelectorAll('.task-input');
+            if (taskInputs.length > 1) {
+                button.parentElement.remove();
+                updateTaskSummary();
+            }
+        }
+
+        function updateTaskSummary() {
+            const taskInputs = document.querySelectorAll('.task-input');
+            const taskItems = document.getElementById('task-items');
+            
+            if (taskInputs.length === 0) {
+                taskItems.innerHTML = 'No tasks added yet';
+                return;
+            }
+
+            let html = '';
+            taskInputs.forEach((taskInput, index) => {
+                const execution = taskInput.querySelector('.execution').value || '?';
+                const period = taskInput.querySelector('.period').value || '?';
+                const deadline = taskInput.querySelector('.deadline').value || '?';
+                const arrival = taskInput.querySelector('.arrival').value || '0';
+                
+                html += `
+                    <div class="task-item">
+                        <span>Task ${index + 1}:</span>
+                        <span>E=${execution}, P=${period}, D=${deadline}, A=${arrival}</span>
+                    </div>
+                `;
+            });
+            taskItems.innerHTML = html;
+        }
+
+        function getTasks() {
+            const taskInputs = document.querySelectorAll('.task-input');
+            const tasks = [];
+            
+            taskInputs.forEach((taskInput, index) => {
+                const execution = parseInt(taskInput.querySelector('.execution').value);
+                const period = parseInt(taskInput.querySelector('.period').value);
+                const deadline = parseInt(taskInput.querySelector('.deadline').value);
+                const arrival = parseInt(taskInput.querySelector('.arrival').value) || 0;
+                
+                if (execution && period && deadline) {
+                    tasks.push({
+                        id: index + 1,
+                        execution: execution,
+                        period: period,
+                        deadline: deadline,
+                        arrival: arrival
+                    });
+                }
+            });
+            
+            return tasks;
+        }
+
+        function gcd(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        function lcm(a, b) {
+            return (a * b) / gcd(a, b);
+        }
+
+        function findLCM(numbers) {
+            return numbers.reduce((acc, num) => lcm(acc, num));
+        }
+
+        function scheduleEDF() {
+            const tasks = getTasks();
+            if (tasks.length === 0) {
+                showError('edf-output', 'Please add at least one task with valid values');
+                return;
+            }
+
+            try {
+                const result = runEDF(tasks);
+                displayEDFResults(result);
+            } catch (error) {
+                showError('edf-output', 'Error in EDF scheduling: ' + error.message);
+            }
+        }
+
+        function scheduleRM() {
+            const tasks = getTasks();
+            if (tasks.length === 0) {
+                showError('rm-output', 'Please add at least one task with valid values');
+                return;
+            }
+
+            try {
+                const result = runRateMonotonic(tasks);
+                displayRMResults(result);
+            } catch (error) {
+                showError('rm-output', 'Error in Rate Monotonic scheduling: ' + error.message);
+            }
+        }
+
+        function runEDF(tasks) {
+            // Calculate CPU utilization
+            let utilization = 0;
+            tasks.forEach(task => {
+                utilization += task.execution / task.period;
+            });
+
+            if (utilization > 1) {
+                throw new Error('Tasks are not feasible (CPU utilization > 1)');
+            }
+
+            // Find hyperperiod (LCM of all periods)
+            const periods = tasks.map(task => task.period);
+            const hyperperiod = findLCM(periods);
+
+            // Generate task instances
+            const instances = [];
+            tasks.forEach(task => {
+                for (let i = task.arrival; i < hyperperiod; i += task.period) {
+                    instances.push({
+                        taskId: task.id,
+                        execution: task.execution,
+                        deadline: i + task.deadline,
+                        remainingTime: task.execution,
+                        arrivalTime: i
+                    });
+                }
+            });
+
+            // Sort instances by deadline (EDF)
+            instances.sort((a, b) => a.deadline - b.deadline);
+
+            // Schedule tasks
+            const timeline = [];
+            const readyQueue = [];
+            let currentTime = 0;
+
+            while (currentTime < hyperperiod) {
+                // Add newly arrived tasks to ready queue
+                instances.forEach(instance => {
+                    if (instance.arrivalTime === currentTime && instance.remainingTime > 0) {
+                        readyQueue.push(instance);
+                    }
+                });
+
+                // Sort ready queue by deadline
+                readyQueue.sort((a, b) => a.deadline - b.deadline);
+
+                // Execute highest priority task (earliest deadline)
+                if (readyQueue.length > 0 && readyQueue[0].remainingTime > 0) {
+                    const currentTask = readyQueue[0];
+                    timeline.push(currentTask.taskId);
+                    currentTask.remainingTime--;
+
+                    if (currentTask.remainingTime === 0) {
+                        readyQueue.shift();
+                    }
+                } else {
+                    timeline.push(0); // Idle
+                }
+
+                currentTime++;
+            }
+
+            return {
+                tasks: tasks,
+                utilization: utilization,
+                hyperperiod: hyperperiod,
+                timeline: timeline,
+                feasible: utilization <= 1
+            };
+        }
+
+        function runRateMonotonic(tasks) {
+            // Sort tasks by period (Rate Monotonic)
+            const sortedTasks = [...tasks].sort((a, b) => a.period - b.period);
+
+            // Calculate CPU utilization
+            let utilization = 0;
+            sortedTasks.forEach(task => {
+                utilization += task.execution / task.period;
+            });
+
+            // Find hyperperiod (LCM of all periods)
+            const periods = sortedTasks.map(task => task.period);
+            const hyperperiod = findLCM(periods);
+
+            // Rate Monotonic schedulability test
+            const n = sortedTasks.length;
+            const bound = n * (Math.pow(2, 1/n) - 1);
+            const guaranteed = utilization <= bound;
+
+            if (utilization > 1) {
+                throw new Error('Tasks are not feasible (CPU utilization > 1)');
+            }
+
+            // Schedule tasks using Rate Monotonic
+            const timeline = [];
+            const taskInstances = [];
+
+            // Initialize task instances
+            sortedTasks.forEach((task, index) => {
+                taskInstances.push({
+                    taskId: task.id,
+                    priority: index, // Lower index = higher priority
+                    execution: task.execution,
+                    period: task.period,
+                    remainingTime: 0,
+                    nextRelease: task.arrival
+                });
+            });
+
+            for (let time = 0; time < hyperperiod; time++) {
+                // Release tasks at their periods
+                taskInstances.forEach(instance => {
+                    if (time === instance.nextRelease) {
+                        instance.remainingTime = instance.execution;
+                        instance.nextRelease += instance.period;
+                    }
+                });
+
+                // Find highest priority ready task
+                let selectedTask = null;
+                let highestPriority = Infinity;
+
+                taskInstances.forEach(instance => {
+                    if (instance.remainingTime > 0 && instance.priority < highestPriority) {
+                        selectedTask = instance;
+                        highestPriority = instance.priority;
+                    }
+                });
+
+                if (selectedTask) {
+                    timeline.push(selectedTask.taskId);
+                    selectedTask.remainingTime--;
+                } else {
+                    timeline.push(0); // Idle
+                }
+            }
+
+            return {
+                tasks: sortedTasks,
+                utilization: utilization,
+                hyperperiod: hyperperiod,
+                timeline: timeline,
+                feasible: utilization <= 1,
+                guaranteed: guaranteed,
+                bound: bound
+            };
+        }
+
+        function displayEDFResults(result) {
+            const output = document.getElementById('edf-output');
+            
+            let html = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value">${result.utilization.toFixed(3)}</div>
+                        <div class="stat-label">CPU Utilization</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${result.hyperperiod}</div>
+                        <div class="stat-label">Hyperperiod (LCM)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${result.feasible ? 'Yes' : 'No'}</div>
+                        <div class="stat-label">Feasible</div>
+                    </div>
+                </div>
+            `;
+
+            if (result.feasible) {
+                html += '<div class="success">EDF Scheduling: Tasks are feasible!</div>';
+                html += createGanttChart(result.timeline, result.hyperperiod);
+            } else {
+                html += '<div class="error">EDF Scheduling: Tasks are not feasible (CPU utilization > 1)</div>';
+            }
+
+            output.innerHTML = html;
+        }
+
+        function displayRMResults(result) {
+            const output = document.getElementById('rm-output');
+            
+            let html = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value">${result.utilization.toFixed(3)}</div>
+                        <div class="stat-label">CPU Utilization</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${result.hyperperiod}</div>
+                        <div class="stat-label">Hyperperiod (LCM)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${result.bound.toFixed(3)}</div>
+                        <div class="stat-label">RM Bound</div>
+                    </div>
+                </div>
+            `;
+
+            if (result.feasible) {
+                if (result.guaranteed) {
+                    html += '<div class="success">Rate Monotonic: Guaranteed schedulable (utilization ≤ RM bound)</div>';
+                } else {
+                    html += '<div class="success">Rate Monotonic: Possibly schedulable (utilization > RM bound but ≤ 1)</div>';
+                }
+                html += createGanttChart(result.timeline, result.hyperperiod);
+            } else {
+                html += '<div class="error">Rate Monotonic: Tasks are not feasible (CPU utilization > 1)</div>';
+            }
+
+            output.innerHTML = html;
+        }
+
+        function createGanttChart(timeline, hyperperiod) {
+            let html = '<h3>Gantt Chart:</h3><div class="gantt-chart">';
+            
+            // Create timeline visualization
+            html += '<div class="timeline">';
+            timeline.forEach((taskId, index) => {
+                const taskClass = taskId === 0 ? 'idle' : `task-${taskId}`;
+                html += `<div class="time-slot ${taskClass}">${taskId === 0 ? '-' : taskId}</div>`;
+            });
+            html += '</div>';
+
+            // Create time labels
+            html += '<div class="time-labels">';
+            for (let i = 0; i <= hyperperiod; i++) {
+                html += `<div class="time-label">${i}</div>`;
+            }
+            html += '</div>';
+
+            html += '</div>';
+
+            // Create schedule summary
+            html += '<h3>Schedule Summary:</h3>';
+            html += '<div class="task-list">';
+            
+            let currentTask = timeline[0];
+            let startTime = 0;
+            
+            for (let i = 1; i <= timeline.length; i++) {
+                if (i === timeline.length || timeline[i] !== currentTask) {
+                    const taskName = currentTask === 0 ? 'Idle' : `Task ${currentTask}`;
+                    html += `
+                        <div class="task-item">
+                            <span>${startTime} - ${i}</span>
+                            <span>${taskName}</span>
+                        </div>
+                    `;
+                    if (i < timeline.length) {
+                        currentTask = timeline[i];
+                        startTime = i;
+                    }
+                }
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.getElementById('edf-results').style.display = 'none';
+            document.getElementById('rm-results').style.display = 'none';
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-results').style.display = 'block';
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Initialize with task summary update
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTaskSummary();
+            
+            // Add event listeners to update task summary when inputs change
+            document.addEventListener('input', function(e) {
+                if (e.target.matches('.task-input input')) {
+                    updateTaskSummary();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
